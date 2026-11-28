@@ -6,7 +6,7 @@
 | 02 | Ollama Exploration | Testing of Ollama responses and response times using different system prompts and context-grounding |
 | 03 | RAG Pipeline | Full RAG pipeline using Ollama: document loading, ingestion, retrieval, prompt building, response generation |
 | 04 | RAG Guardrails | Builds on the previous RAG pipeline to include threshold filtering, confidence levels, and a strengthened system prompt |
-| 05 | *TBD* | *TBD* |
+| 05 | Connecting RAG to FastAPI | Integrates a RAG pipeline with FastAPI endpoints: POST /ask, POST /ingest, GET /stats, and GET /health |
 | 06 | *TBD* | *TBD* |
 | 07 | *TBD* | *TBD* |
 | 08 | *TBD* | *TBD* |
