@@ -7,7 +7,7 @@
 | 03 | RAG Pipeline | Full RAG pipeline using Ollama: document loading, ingestion, retrieval, prompt building, response generation |
 | 04 | RAG Guardrails | Builds on the previous RAG pipeline to include threshold filtering, confidence levels, and a strengthened system prompt |
 | 05 | Connecting RAG to FastAPI | Integrates a RAG pipeline with FastAPI endpoints: POST /ask, POST /ingest, GET /stats, and GET /health |
-| 06 | *TBD* | *TBD* |
+| 06 | Intro to Docker | A simple API and Dockerfile used to test various Docker terminal commands |
 | 07 | *TBD* | *TBD* |
 | 08 | *TBD* | *TBD* |
 | 09 | *TBD* | *TBD* |
