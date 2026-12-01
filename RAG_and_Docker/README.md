@@ -9,7 +9,7 @@
 | 05 | Connecting RAG to FastAPI | Integrates a RAG pipeline with FastAPI endpoints: POST /ask, POST /ingest, GET /stats, and GET /health |
 | 06 | Intro to Docker | A simple API and Dockerfile used to test various Docker terminal commands |
 | 07 | Dockerfile Creation | Creates a Dockerfile for the FastAPI/RAG integration from Lesson 05 |
-| 08 | *TBD* | *TBD* |
+| 08 | Docker-Compose | Builds a Docker-Compose network for multiple containers (FastAPI/RAG integration from Lesson 05 and Ollama) |
 | 09 | *TBD* | *TBD* |
 | 10 | *TBD* | *TBD* |
 | 11 | *TBD* | *TBD* |
