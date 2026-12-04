@@ -12,7 +12,7 @@
 | 08 | Docker-Compose | Builds a Docker-Compose network for multiple containers (FastAPI/RAG integration from Lesson 05 and Ollama) |
 | 09 | Environment Management & Configuration | Refactors the code and file structure from Lesson 08 to include additional environmental variables and a config file |
 | 10 | Full Stack Container | Integrates improved folder structure, a Frontend Dockerfile, and a revised Docker-Compose file to incorporate a Streamlit frontend in preparation for the Module Project |
-| 11 | *TBD* | *TBD* |
+| 11 | Continuous Integration (CI) Basics | Relative to Lesson 10, adds a .gitHub folder for CI workflows and Pytest tests for /root, /stats, /health |
 
 
 
