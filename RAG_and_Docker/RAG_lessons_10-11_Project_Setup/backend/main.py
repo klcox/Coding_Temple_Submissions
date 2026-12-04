@@ -168,11 +168,7 @@ def stats():
 
 @app.get(
     "/health", 
-    response_model=HealthResponse,
-    responses={
-        500: {"model": ErrorResponse, "description": "Internal Server Error - An unexpected error occurred"},
-        503: {"model": ErrorResponse, "description": "Service Unavailable - ChromaDB or Ollama cannot be reached"}
-    }
+    response_model=HealthResponse    
 )
 def health():
     """Verify whether ChromaDB and Ollama are accessible.""" 
@@ -185,9 +181,15 @@ def health():
     except Exception:
         chromadb_status = "ERROR"    
     
-    service_request("Ollama", "GET", f"{settings.OLLAMA_URL}/api/tags")
+    try:
+        service_request("Ollama", "GET", f"{settings.OLLAMA_URL}/api/tags")
+
+        ollama_status="Connected"
+
+    except HTTPException:
+        ollama_status = "ERROR" 
     
     return HealthResponse(       
         chromadb_status=chromadb_status,
-        ollama_status="Connected"       
+        ollama_status=ollama_status       
     )
