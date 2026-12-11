@@ -48,22 +48,24 @@ frontend/
 ├── Dockerfile                  — Instructions for constructing Frontend Docker image
 ├── requirements.txt            — Frontend packages and dependencies
 │
-.dockerignore                    — Designates which files to exclude from Docker
-.env.example                     — Placeholder .env file
-.gitignore                       — Designates which files to exclude from GitHub
-docker-compose.yml               — Instructions for connecting Docker services
-pytest.ini                       — Test discovery and app import path
-README.md                        — Project documentation *(this document)*
+.dockerignore                   — Designates which files to exclude from Docker
+.env.example                    — Placeholder .env file
+.gitignore                      — Designates which files to exclude from GitHub
+docker-compose.yml              — Instructions for connecting Docker services
+pytest.ini                      — Test discovery and app import path
+README.md                       — Project documentation (this document)
 ```
 
 ## Architecture Diagram (Query Processing)
 
-1. User enters a query
-2. (Frontend, Streamlit) Chat interface collects query and sends to Backend
-3. (Backend, FastAPI) /ask endpoint receives the query
-4. (Backend, RAG) Builds a prompt utilizing the user's query, retrieved relevant sources, and a system prompt; Backend sends the complete prompt to the AI model
-5. Ollama generates a response based on the prompt
-6. Backend sends the response to the Frontend for display in the chat interface
+|Step|Action|
+|--|--|
+|1|User enters a query|
+|2|(Frontend, Streamlit) Chat interface collects query and sends to Backend|
+|3|(Backend, FastAPI) /ask endpoint receives the query|
+|4|(Backend, RAG) Builds a prompt utilizing the user's query, retrieved relevant sources, and a system prompt; Backend sends the complete prompt to the AI model|
+|5|Ollama generates a response based on the prompt|
+|6|Backend sends the response to the Frontend for display in the chat interface|
 
 
 ## Setup & Usage Guide
@@ -77,7 +79,7 @@ README.md                        — Project documentation *(this document)*
 
 1. Clone this repo
 2. In a terminal, build and run the Docker images (e.g. for Windows/Git Bash: `docker-compose up --build`)
-3. In a terminal, pull the AI model into the container (e.g. for Windows/Git Bash: `docker-compose exec ollama ollama pull llama3.2:1b`)
+3. In the terminal, pull the AI model into the container (e.g. for Windows/Git Bash: `docker-compose exec ollama ollama pull llama3.2:1b`)
 4. In a browser, visit `http://localhost:8501/` to access the Streamlit interface
 5. Click "Re-index Documents" in the sidebar to load, chunk, embed, and store the source documents
 6. Enter a search query in the main section and await the AI model's response
@@ -86,5 +88,5 @@ README.md                        — Project documentation *(this document)*
 #### Troubleshooting Note
 If the interface produces a 503 or similar error when attempting to generate a response, you may need to open a **second terminal** and do the following:
 1. Run `docker-compose exec ollama ollama run llama3.2:1b`
-2. Once loaded, enter a simple query to activate the model (e.g. "Hi")
-3. Re-try the chat interface
+2. Once loaded, in the same terminal, enter a simple query to activate the model (e.g. "Hi")
+3. Refresh and retry the chat interface in the browser
