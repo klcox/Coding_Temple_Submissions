@@ -13,7 +13,7 @@ This repo contains projects and select assignments submitted as part of my studi
 |05|FastAPI \& Pytest|[Task Management API](projects/project_module_5_task_management_API/)|FastAPI application that combines authentication, full CRUD, database persistence, validation, testing, and API documentation accessible via Uvicorn/Swagger|
 |06|Streamlit|[Full Stack Task Management Dashboard](projects/project_module_6_API_Dashboard/)|Integrates a Streamlit frontend with the previous Task Management API|
 |07|Embeddings, Retrieval, \& ChromaDB|[Semantic Search Tool](projects/project_module_7_semantic_search_tool/)|Streamlit interface that enables the user to conduct semantic searches over a provided document collection|
-|08|*TBD*|*TBD*||
+|08|Retrieval-Augmented Generation (RAG) & Docker|[RAG Chabot](projects/project_module_8_RAG_chatbot/)|Builds on the project from Module 07 by adding a RAG pipeline, Ollama connection, and Docker containerization|
 |09|Capstone|*TBD*||
 
 ## Assignments
