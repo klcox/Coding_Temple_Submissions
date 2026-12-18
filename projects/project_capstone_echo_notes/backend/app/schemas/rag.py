@@ -1,13 +1,32 @@
-from pydantic import BaseModel, Field, field_validator
-from backend.config import settings
+from pydantic import BaseModel, Field, field_validator, ConfigDict
+from backend.app.config import settings
 
 
 class StatsResponse(BaseModel):
     document_count: int
     source_files: int
 
+    model_config = ConfigDict(
+        json_schema_extra = {
+            "example": {
+                "document_count": 50,
+                "source_files": 8                
+            }
+        }
+    )
+
+
 class IngestResponse(BaseModel):
     message: str
+
+    model_config = ConfigDict(
+        json_schema_extra = {
+            "example": {
+                "message": "Ingested 50 chunks from backend/docs"                
+            }
+        }
+    )
+
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=200)
@@ -24,6 +43,17 @@ class AskRequest(BaseModel):
         
         return value.strip()
 
+    model_config = ConfigDict(
+        json_schema_extra = {
+            "example": {
+                "question": "What are some lyrics about heartbreak?",
+                "n_results": 3,
+                "max_distance": 1.0
+            }
+        }
+    )
+
+
 class Source(BaseModel):
     text: str
     source_file: str
@@ -32,7 +62,29 @@ class Source(BaseModel):
     genre: str
     distance: float
 
+    # Sample schema included as part of "sources" in the schema below
+
+
 class AskResponse(BaseModel):
     answer: str
     sources: list[Source]
     confidence: str
+
+    model_config = ConfigDict(
+        json_schema_extra = {
+            "example": {
+                "answer": "I would suggest the following lyric...",
+                "sources": [
+                    {
+                        "text": "Don't tell my heart, my achy breaky heart//I just don't think he'd understand",
+                        "source_file": "My Achy Breaky Heart.txt",
+                        "artist": "Billy Ray Cyrus",
+                        "song_title": "My Achy Breaky Heart",
+                        "genre": "country",
+                        "distance": 0.25
+                    }
+                ],
+                "confidence": "High"
+            }
+        }
+    )
