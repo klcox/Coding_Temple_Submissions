@@ -4,12 +4,8 @@ from sqlalchemy.orm import sessionmaker
 import pytest
 from backend.app.database import Base, get_db
 from backend.app.main import app
-from backend.app.routers import tasks as tasks_router
 from fastapi.testclient import TestClient
 from backend.app.utils.limiter import limiter
-from backend.app.models.user import User
-from backend.app.utils.security import hash_password
-from backend.app.config import settings
 from backend.app.utils.security import create_access_token
 
 
@@ -29,13 +25,13 @@ TestingSessionLocal = sessionmaker(
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client():
     """
     Pytest fixture that provides a TestClient with an isolated in-memory database.
 
-    monkeypatch temporarily replaces SessionLocal with TestingSessionLocal in the tasks_router module.
+    Temporarily replaces SessionLocal with TestingSessionLocal.
 
-    Upon completion of a test, the test database tables are dropped, and monkeypatch restores SessionLocal.    
+    Upon completion of a test, the test database tables are dropped, and SessionLocal is restored.    
     """
 
     Base.metadata.create_all(bind=test_engine)  # Create tables in the test database
@@ -52,12 +48,6 @@ def client(monkeypatch):
 
     app.dependency_overrides[get_db] = override_get_db  # Override use of get_db in favor of override_get_db (utilizes test session and test database)
 
-    monkeypatch.setattr(
-        tasks_router,
-        "SessionLocal",
-        TestingSessionLocal
-    )
-
     try: 
         with TestClient(app) as test_client:  # TestClient makes HTTP requests in-process, without running the server
 
@@ -65,8 +55,7 @@ def client(monkeypatch):
 
     finally:
         app.dependency_overrides.pop(get_db, None)  # Remove the dependency override
-        Base.metadata.drop_all(bind=test_engine)  # Drop tables from the test database once the test is complete
-        
+        Base.metadata.drop_all(bind=test_engine)  # Drop tables from the test database once the test is complete        
         test_engine.dispose()  # Close the engine's database connections
 
 
@@ -111,40 +100,11 @@ def sample_user(client):
 
 
 @pytest.fixture
-def sample_admin_user(client, db_session):
-    """Creates and returns a sample admin user for testing admin-only endpoints."""
-
-    sample_admin = User(
-        username = "admin_one",
-        email = "test_email@test.com",
-        hashed_password = hash_password(settings.ADMIN_PASSWORD),
-        is_admin = True
-    )
-
-    db_session.add(sample_admin)
-    db_session.commit()
-    db_session.refresh(sample_admin)
-
-    return sample_admin
-
-
-@pytest.fixture
 def sample_auth_headers(sample_user):
-    """Creates and returns a sample token for tests that require authentication; to be used with a sample standard user."""
+    """Creates and returns a sample token for tests that require authentication."""
 
     token = create_access_token(data={
         "sub": sample_user["username"]
-    })
-
-    return {"Authorization": f"Bearer {token}"}
-
-
-@pytest.fixture
-def sample_admin_auth_headers(sample_admin_user):
-    """Creates and returns a sample token for tests that require authentication; to be used with a sample admin user."""
-
-    token = create_access_token(data={
-        "sub": sample_admin_user.username
     })
 
     return {"Authorization": f"Bearer {token}"}
@@ -160,27 +120,17 @@ def deactivated_user(client, sample_auth_headers, sample_user):
 
 
 @pytest.fixture
-def sample_task(client, sample_auth_headers):
-    """Creates and returns a sample task for tests that require existing data; to be used with a sample standard user."""
+def sample_favorite(client, sample_auth_headers):
+    """Creates and returns a sample favorite for tests that require existing data."""
 
     response = client.post(
-        "/tasks", 
+        "/favorites", 
         headers = sample_auth_headers,
         json={
-            "title": "Test Title"        
-    })
-
-    return response.json()
-
-@pytest.fixture
-def sample_admin_task(client, sample_admin_auth_headers):
-    """Creates and returns a sample task for tests that require existing data; to be used with an sample admin user."""
-
-    response = client.post(
-        "/tasks", 
-        headers = sample_admin_auth_headers,
-        json={
-            "title": "Admin Test Title"        
+            "artist": "Test Artist",
+            "song_title": "Test Song",
+            "genre": "Pop",
+            "lyric": "Test lyric"
     })
 
     return response.json()

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Request, Depends
 import logging
 from backend.app.schemas.rag import IngestResponse, StatsResponse, AskRequest, AskResponse
 from backend.app.utils.limiter import limiter
@@ -40,6 +40,7 @@ logger = logging.getLogger(__name__)  # Creates a logger for this module
 )
 @limiter.limit("5/minute")
 def ingest_documents(
+    request: Request,
     directory: str = settings.DOCS_DIRECTORY,
     current_user: User = Depends(get_current_user),
 ):
@@ -161,6 +162,7 @@ def ingest_documents(
 )
 @limiter.limit("5/minute")
 def stats(
+    request: Request,
     current_user: User = Depends(get_current_user)
 ):
     """
@@ -218,7 +220,8 @@ def stats(
 )
 @limiter.limit("5/minute")
 def ask(
-    request: AskRequest,
+    request: Request,
+    ai_request: AskRequest,
     current_user: User = Depends(get_current_user)
 ):
     """
@@ -261,7 +264,7 @@ def ask(
     - 504 - Gateway Timeout (the request to the AI model timed out)    
     """
 
-    chunks = retrieve(request.question, request.n_results, request.max_distance)
+    chunks = retrieve(ai_request.question, ai_request.n_results, ai_request.max_distance)
 
     confidence = get_confidence(chunks)
 
@@ -272,7 +275,7 @@ def ask(
             confidence=confidence
         )
 
-    messages = build_messages(request.question, chunks)
+    messages = build_messages(ai_request.question, chunks)
 
     answer = generate(messages)
     

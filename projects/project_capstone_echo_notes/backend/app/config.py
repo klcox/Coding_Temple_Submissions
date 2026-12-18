@@ -26,8 +26,9 @@ class Settings(BaseSettings):
     SYSTEM_PROMPT: str = os.environ.get("SYSTEM_PROMPT", "You are a helpful AI assistant to users interested in song lyric search and storage.\nAnswer the user's question based ONLY on the context provided below.\n\nRules:\n- Only use information from the CONTEXT section.\n- If the context doesn't contain the answer, say \"I don't have enough information to answer that based on the available documents.\"\n- Cite your sources by mentioning the document name in parentheses.\n- Keep your response under 200 words.")
 
     # Application settings
-    DEBUG: bool = os.environ.get("DEBUG", "false").lower() == "true"       
+    DEBUG: bool = os.environ.get("DEBUG", "false").lower() == "true"   
+    API_URL: str    
 
-    model_config = SettingsConfigDict(env_file="backend/.env")
+    model_config = SettingsConfigDict(env_file="../.env")
 
 settings = Settings()

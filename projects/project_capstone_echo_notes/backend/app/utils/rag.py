@@ -1,7 +1,7 @@
-from backend.config import settings
-from backend.utils.chroma_client import collection
-from backend.utils.service_request import service_request
-from backend.utils.schemas import Source
+from backend.app.config import settings
+from backend.app.utils.chroma_client import collection
+from backend.app.utils.service_request import service_request
+from backend.app.schemas.rag import Source
 
 
 # ==================

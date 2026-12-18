@@ -1,4 +1,4 @@
-from backend.config import settings
+from backend.app.config import settings
 import chromadb
 
 

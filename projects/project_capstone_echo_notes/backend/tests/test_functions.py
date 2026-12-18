@@ -2,7 +2,6 @@ from jose import jwt
 from datetime import datetime, timedelta, timezone
 from backend.app.config import settings
 from backend.app.models.user import User
-from backend.app.models.activity import ActivityLog
 
 
 def test_health_check(client):
@@ -183,15 +182,6 @@ def test_valid_token_inactive_user(client, deactivated_user, sample_auth_headers
     print(response.json())
 
 
-def test_admin_only_activity_logs(client, sample_auth_headers):
-    """Test: verify_admin_status raises a 403 error for an admin-only endpoint when the user is not an admin."""
-
-    response = client.get("/users/activity", headers=sample_auth_headers)
-
-    assert response.status_code == 403  # Forbidden
-    print(response.json())
-
-
 # ==============
 # USER ENDPOINTS
 # ==============
@@ -285,195 +275,120 @@ def test_deactivate_user_success(client, sample_auth_headers, sample_user, db_se
     assert user.is_active is False
 
 
-# ==============
-# TASK ENDPOINTS
-# ==============
+# ==================
+# FAVORITE ENDPOINTS
+# ==================
 
 
-def test_create_task_success(client, sample_auth_headers):
-    """Test: POST /tasks returns 201 and the task object when successful."""
+def test_create_favorite_success(client, sample_auth_headers):
+    """Test: POST /favorites returns 201 and the favorite object when successful."""
    
     response = client.post(
-        "/tasks",
+        "/favorites",
         headers=sample_auth_headers,
         json={
-            "title": "Clean the kitchen",
-            "description": "Dishes, Disinfect counters, Mop",
-            "priority": "high"
+            "artist": "Test Artist",
+            "song_title": "Test Song",
+            "genre": "Pop",
+            "lyric": "Test lyric"
     })
 
     assert response.status_code == 201  # Created
 
     data = response.json()
-    assert data["title"] == "Clean the kitchen"
-    assert data["priority"] == "high"  # As opposed to default of "medium"
+    assert data["artist"] == "Test Artist"
+    assert data["notes"] == None
     assert "id" in data
  
     
-def test_create_task_validation_error(client, sample_auth_headers):
-    """Test: POST /tasks raises a 422 error when request fields violate validation constraints."""
+def test_create_favorite_validation_error(client, sample_auth_headers):
+    """Test: POST /favorites raises a 422 error when request fields violate validation constraints."""
 
     response = client.post(
-        "/tasks",
+        "/favorites",
         headers=sample_auth_headers,
         json={
-            "title": ""
+            "artist": "",
+            "song_title": "",
+            "genre": "",
+            "lyric": ""
     })
 
-    assert response.status_code == 422  # Validation Error (Title cannot be an empty string.)
+    assert response.status_code == 422  # Validation Error (Fields cannot be empty strings.)
     print(response.json())
 
 
-def test_get_all_tasks_success(client, sample_auth_headers, sample_task):
-    """Test: GET /tasks returns 200 and all of a user's tasks when successful."""
+def test_get_all_favorites_success(client, sample_auth_headers, sample_favorite):
+    """Test: GET /favorites returns 200 and all of a user's favorites when successful."""
 
-    response = client.get("/tasks", headers=sample_auth_headers)
+    response = client.get("/favorites", headers=sample_auth_headers)
 
     assert response.status_code == 200  # OK - Success
-    assert response.json()["data"][0]["title"] == "Test Title"
+    assert response.json()[0]["artist"] == "Test Artist"
 
 
-def test_get_specific_task_success(client, sample_auth_headers, sample_task):
-    """Test: GET /task/{task_id} returns 200 and the user's requested task when successful."""
-
-    response = client.get(f"/tasks/{sample_task['id']}", headers=sample_auth_headers)
-
-    assert response.status_code == 200  # OK - Success
-    assert response.json()["title"] == "Test Title"
-
-
-def test_task_not_found(client, sample_auth_headers, sample_task):
-    """Test: get_task_or_404 raises a 404 error when the requested task cannot be found."""
-
-    response = client.get("/tasks/999", headers=sample_auth_headers)
-
-    assert response.status_code == 404  # Not Found
-    print(response.json())
-
-
-def test_task_belongs_to_other_user(client, sample_auth_headers, sample_task, sample_admin_task):
-    """Test: get_task_or_404 raises a 404 error when the requested task does not belong to the logged-in user."""
-
-    response = client.get(
-        f"/tasks/{sample_admin_task['id']}", 
-        headers=sample_auth_headers
-    )
-
-    assert response.status_code == 404  # Not Found
-    print(response.json())
-
-
-def test_update_task_success(client, sample_auth_headers, sample_task):
-    """Test: PATCH /task/{task_id} returns 200 and the updated task object when successful."""
+def test_favorite_not_found(client, sample_auth_headers, sample_favorite):
+    """Test: get_favorite_or_404 raises a 404 error when the requested favorite cannot be found."""
 
     response = client.patch(
-        f"/tasks/{sample_task['id']}", 
+        f"/favorites/999", 
         headers=sample_auth_headers,
         json={
-            "completed": True
+            "notes": "Test Note"
+    })
+
+    assert response.status_code == 404  # Not Found
+    print(response.json())
+
+
+def test_update_favorite_success(client, sample_auth_headers, sample_favorite):
+    """Test: PATCH /favorites/{favorite_id} returns 200 and the updated favorite object when successful."""
+
+    response = client.patch(
+        f"/favorites/{sample_favorite['id']}", 
+        headers=sample_auth_headers,
+        json={
+            "notes": "Test Note"
     })
 
     assert response.status_code == 200  # OK - Success
 
-    assert response.json()["completed"] is True  
-    assert response.json()["title"] == "Test Title"  # Unchanged
+    assert response.json()["notes"] == "Test Note"
+    assert response.json()["artist"] == "Test Artist"  # Unchanged
 
 
-def test_delete_task_success(client, sample_auth_headers, sample_task):
-    """Test: DELETE /task/{task_id} returns 200 and a success message when successful."""  
+def test_delete_favorite_success(client, sample_auth_headers, sample_favorite):
+    """Test: DELETE /favorites/{favorite_id} returns 200 and a success message when successful."""  
         
-    response = client.delete(f"/tasks/{sample_task['id']}", headers=sample_auth_headers)
+    response = client.delete(f"/favorites/{sample_favorite['id']}", headers=sample_auth_headers)
 
     assert response.status_code == 200  # OK - Success
     print(response.json())  # Should reflect success message
 
 
-    response = client.get(f"/tasks/{sample_task['id']}", headers=sample_auth_headers)  # Verify that the task is deleted
+    response = client.patch(  # Verify that the favorite is deleted
+        f"/favorites/{sample_favorite['id']}", 
+        headers=sample_auth_headers,
+        json={
+            "notes": "Test Note"
+    })
 
     assert response.status_code == 404  # Not Found
     print(response.json())
 
 
-def test_ai_ready_endpoint_success(client, sample_auth_headers, sample_task):
-    """Test: GET /tasks/{task_id}/suggest returns 200 and the placeholder AI suggestion when successful."""
-
-    response = client.get(f"/tasks/{sample_task['id']}/suggest", headers=sample_auth_headers)
-
-    assert response.status_code == 200  # OK - Success
-    print(response.json())  # Should reflect placeholder suggestion response
+# ===
+# RAG
+# ===
 
 
-# ================
-# BACKGROUND TASKS
-# ================
+def test_RAG_stats(client, sample_auth_headers):
+    """Test: GET /rag/stats returns 200 and the current collection document count and source file count."""
 
+    response = client.get("/rag/stats", headers=sample_auth_headers)
 
-def test_background_task_created(client, sample_task, db_session):
-    """Test: POST /tasks - when a new task is created successfully, the background task also runs successfully and creates an activity log ("created")."""
+    assert response.status_code == 200
 
-    log = db_session.query(ActivityLog).filter(ActivityLog.task_id == sample_task["id"], ActivityLog.action == "created").first()
-
-    assert log is not None
-    assert log.task_title == "Test Title"    
-
-
-def test_background_task_updated(client, sample_auth_headers, sample_task, db_session):
-    """Test: PATCH /task/{task_id} - when a new task is updated successfully, the background task also runs successfully and creates an activity log ("updated")."""
-
-    response = client.patch(  # Update task
-        f"/tasks/{sample_task['id']}", 
-        headers=sample_auth_headers,
-        json={
-            "completed": True
-    })
-
-    assert response.status_code == 200  # OK - Success
-
-    
-    log = db_session.query(ActivityLog).filter(ActivityLog.task_id == sample_task["id"], ActivityLog.action == "updated").first()
-
-    assert log is not None
-    assert log.task_title == "Test Title"     
-
-
-def test_background_task_deleted(client, sample_auth_headers, sample_task, db_session):
-    """Test: DELETE /task/{task_id} - when a new task is deleted successfully, the background task also runs successfully and creates an activity log ("deleted")."""
-
-    response = client.delete(f"/tasks/{sample_task['id']}", headers=sample_auth_headers)  # Delete task
-    
-    assert response.status_code == 200  # OK - Success
-
-    
-    log = db_session.query(ActivityLog).filter(ActivityLog.task_title == sample_task["title"], ActivityLog.action == "deleted").first()
-    
-    assert log is not None
-    assert log.task_id is None     
-
-
-# =========================================
-# FILTERING, QUERY PARAMETERS, & PAGINATION
-# =========================================
-
-
-def test_task_filtering(client, sample_auth_headers, sample_task):
-    """Test: GET /tasks with a filtering query parameter returns 200 when successful and returns the correct schema when there are no results to display."""
-
-    response = client.get("/tasks?completed=true", headers=sample_auth_headers)
-
-    assert response.status_code == 200  # OK - Success
-    assert response.json()["data"] == []  # sample_task defaults to "completed": False, meaning no results would display under this filter
-    assert response.json()["meta"]["total"] == 0
-
-
-def test_activity_log_pagination(client, sample_admin_auth_headers, sample_task, sample_admin_task):
-    """Test: GET /users/activity with page and limit parameters returns 200 when successful and the correct page/results."""
-
-    response = client.get("/users/activity", headers=sample_admin_auth_headers, params={
-        "page": 2, "limit": 1
-    })
-
-    assert response.status_code == 200  # OK - Success
-    assert "id" in response.json()["data"][0]
-    assert response.json()["meta"]["total"] == 2
-    assert response.json()["meta"]["page"] == 2
-    assert response.json()["meta"]["limit"] == 1
+    data = response.json()
+    assert "document_count" in data
+    assert "source_files" in data
