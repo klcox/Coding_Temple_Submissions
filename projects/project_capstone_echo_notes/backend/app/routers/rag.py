@@ -136,7 +136,7 @@ def ingest_documents(
         )
    
         return IngestResponse(
-            message=f"Ingested {len(docs)} chunks from {directory}"
+            message=f"Ingested {len(docs)} chunks from '{directory}'"
         )
 
     else:
@@ -225,7 +225,12 @@ def ask(
     Prepares a prompt for the AI model and returns its response.
 
     Rate Limit:
-    - 5 requests per minute  
+    - 5 requests per minute
+
+    The request body should contain:
+    - **question**: (Required) The user's question (string, must be between 3-200 characters)
+    - **n_results**: (Optional) The max number of results to return for context (integer, must be between 1-20; default is as configured in settings)
+    - **max_distance**: (Optional) The max distance threshold (similarity score) (float, must be between 0-2; default is as configured in settings)
         
     1. Utilizes the imported get_current_user function to validate the provided token and return the current user.
     2. If the token cannot be validated or has expired, raises a 401 error.
