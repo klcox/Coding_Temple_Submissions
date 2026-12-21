@@ -237,7 +237,7 @@ requirements.txt                     — Packages and dependencies
 | Status Code | Description | Occurs When |
 |---|---|---|
 | 200 | OK - Successful | A resource or list of resources was successfully returned; a resource was successfully updated or deleted; log-in successfully validated the user and returned a token |
-| 201 | Created | User registration or creation of a new favorite is successful; documents ingestion was successful; the AI model successfully produced a response | 
+| 201 | Created | User registration or creation of a new favorite is successful; document ingestion was successful; the AI model successfully produced a response | 
 | 400 | Bad Request | A PATCH request is empty or missing required fields; documents could not be ingested as no chunks were found; a business rule is violated |
 | 401 | Unauthorized | Username/password is incorrect for login; a token is invalid or expired |
 | 403 | Forbidden | A user is not allowed to perform an action as their account is deactivated |
