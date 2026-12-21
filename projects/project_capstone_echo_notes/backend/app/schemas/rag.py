@@ -55,6 +55,7 @@ class AskRequest(BaseModel):
 
 
 class Source(BaseModel):
+    chunk_id: str
     text: str
     source_file: str
     artist: str
@@ -76,6 +77,7 @@ class AskResponse(BaseModel):
                 "answer": "I would suggest the following lyric...",
                 "sources": [
                     {
+                        "chunk_id": "Billy Ray Cyrus_My Achy Breaky Heart_1",
                         "text": "Don't tell my heart, my achy breaky heart//I just don't think he'd understand",
                         "source_file": "My Achy Breaky Heart.txt",
                         "artist": "Billy Ray Cyrus",

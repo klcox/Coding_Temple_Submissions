@@ -67,6 +67,6 @@ def render_account(headers):
             delete_account_modal(headers)
 
 
-    if st.button("← Back to Dashboard", key="back_to_dashboard_from_profile"):
-        st.session_state["current_view"] = "dashboard"
+    if st.button("← Back to Search", key="back_to_search_from_profile"):
+        st.session_state["current_view"] = "search"
         st.rerun()  # Reload to change view

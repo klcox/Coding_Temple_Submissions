@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Request, Depends, Path
 import logging
 from backend.app.database import get_db
-from sqlalchemy.exc import SQLAlchemyError
-from backend.app.utils.exceptions import InternalError, NotFoundException, BadRequestException
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from backend.app.utils.exceptions import InternalError, DuplicateException, NotFoundException, BadRequestException
 from sqlalchemy.orm import Session
 from backend.app.models.user import User
 from backend.app.models.favorite import Favorite
@@ -49,6 +49,7 @@ def get_favorite_or_404(favorite_id: int, db: Session, current_user: User):
         201: {"description": "Created - Favorite created successfully"}, 
         401: {"description": "Unauthorized - Invalid or expired token"},  # Stems from get_current_user
         403: {"description": "Forbidden - User account is inactive"},  # Stems from get_current_user
+        409: {"description": "Conflict - Favorite already exists in the database"},
         422: {"description": "Validation Error - Check request body"},
         429: {"description": "Too Many Requests - Rate limit exceeded"},
         500: {"description": "Internal Error - An error occurred while attempting to add the favorite to the database"}
@@ -68,6 +69,7 @@ def create_favorite(
     - 30 requests per minute  
     
     The request body should contain:
+    - **chunk_id**: (Required) The lyric's unique identifier from ChromaDB
     - **artist**: (Required) The song artist (string, must be between 1-100 characters)
     - **song_title**: (Required) The song title (string, must be between 1-100 characters)
     - **genre**: (Required) The artist genre (options stem from an enum)
@@ -79,8 +81,9 @@ def create_favorite(
     3. If the user account is inactive, raises a 403 error.        
     4. If any validation constraints are violated, raises a 422 error.    
     5. Otherwise, attempts to create the favorite and add it to the database.
-    6. If SUCCESSFUL, returns the new favorite object.
-    7. If UNSUCCESSFUL, raises a 500 error and rolls back the database to its previous state.
+    6. If the favorite already exists in the database, raises a 409 error.
+    7. If SUCCESSFUL, returns the new favorite object.
+    8. If UNSUCCESSFUL, raises a 500 error and rolls back the database to its previous state.
 
     Returns:
     - The created favorite object
@@ -91,6 +94,7 @@ def create_favorite(
     Possible Errors:
     - 401 - Unauthorized (the provided token is invalid or expired)
     - 403 - Forbidden (the user account is inactive)        
+    - 409 - Conflict (favorite already exists in the database)
     - 422 - Validation Error (one or more of the validation requirements has been violated)
     - 429 - Too Many Requests (rate limit exceeded)
     - 500 - Internal Error (an error occurred while attempting to add the favorite to the database)
@@ -103,6 +107,10 @@ def create_favorite(
         db.commit()
         db.refresh(new_favorite)   
 
+    except IntegrityError:
+        db.rollback()
+        raise DuplicateException("Favorite", "id", f"{favorite.chunk_id}")
+    
     except SQLAlchemyError:
         db.rollback()
         logger.exception("Failed to create favorite for user_id=%s", current_user.id)

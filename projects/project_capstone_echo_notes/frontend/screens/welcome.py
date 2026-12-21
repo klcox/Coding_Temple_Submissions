@@ -5,7 +5,7 @@ def render_welcome():
     """Display Welcome screen."""
           
     st.markdown(
-        "### Returning users, :blue[Login]. New users, :blue[Register] to create an account.", 
+        "### Returning users, :violet[Login]. New users, :violet[Register] to create an account.", 
         text_alignment="center"
     )
 

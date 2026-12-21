@@ -1,181 +1,73 @@
 import streamlit as st
-from frontend.api_calls.tasks import get_ai_suggestion, update_task_details, add_new_task
+from frontend.api_calls.favorites import edit_favorite
 from frontend.api_calls.user import update_profile, deactivate_account
-from frontend.utils.helper_functions import logout, handle_validation_errors, handle_api_errors, validate_task_title, validate_email, validate_password
+from frontend.utils.helper_functions import logout, handle_validation_errors, handle_api_errors, validate_email, validate_password
 
 
-@st.dialog("Edit Task Details", width="medium")
-def edit_task_modal(headers: dict, task: dict):
-    """Modal for editing an existing task. Runs when the 'Edit' button is clicked from the Main Dashboard."""
+@st.dialog("Edit Notes for This Lyric", width="medium")
+def edit_favorite_modal(headers: dict, favorite: dict):
+    """Modal to edit notes for a favorited lyric. Runs when the 'Add (Edit) Notes' button is clicked from the Favorites screen."""
 
-    col_existing_task, col_edits = st.columns(2)
+    col_existing, col_new = st.columns(2)
 
-    with col_existing_task:  # Display current task details        
+    with col_existing:  # Display current favorite notes        
 
-        st.markdown(f"**:blue[Title]**")
-        st.write(task["title"])
+        st.markdown(f"**:violet[Current Notes]**")
 
-        st.write("")
+        if favorite["notes"]:
+            st.write(favorite["notes"])
 
-        st.markdown(f"**:blue[Description]**")
-        st.write(task["description"] if task["description"] else "N/A")
+        else:
+            st.markdown("*No notes for this lyric*")
 
-        st.write("")
-
-        st.markdown(f"**:blue[Priority]**")
-        st.write(task["priority"].capitalize())
-
-        st.write("")
-
-        st.markdown(f"**:violet[Need Help?]**")
-        st.write("Use AI to provide suggestions for this task.")
-        with st.popover("Get Suggestions"):
-
-            if st.button("Generate Suggestions", key=f"ai_suggestion_{task['id']}"):
-            
-                # API Request
-                
-                with st.spinner(
-                    "Reviewing the current task...",
-                    show_time=False
-                ):                    
-                    ai_suggestion_response = get_ai_suggestion(headers, task["id"])
-
-                
-                # Evaluate API response
-
-                if ai_suggestion_response["success"]:
-                    st.info(ai_suggestion_response["data"]["suggestion"])
-                    
-                else:
-                    handle_api_errors(ai_suggestion_response)
-
-
-    with col_edits:
-
-        with st.form("edit_task_form"):
         
-            edited_title = st.text_input("New Title")
-            st.caption("*If included, title must be between 1 and 200 characters.*")
+    with col_new:
 
-            edited_desc = st.text_area("New Description")
-            st.caption("*If included, description must be between 1 and 2000 characters.*")
+        with st.form("edit_favorite_form"):
+        
+            edited_notes = st.text_area(
+                "New Notes",
+                value=favorite["notes"] or "",             
+                height=150,
+                key=f"notes_{favorite['id']}"
+            )
+            st.caption("*Max 2000 characters*")
 
-            edited_priority = st.selectbox("New Priority", ["Low", "Medium", "High", "Urgent"], index=None)
-            submitted_edits = st.form_submit_button("Update Task", key="edit_task_submit", width="stretch")
+            submitted_edits = st.form_submit_button("Save", key="edit_favorite_submit", width="stretch")
                        
                        
             if submitted_edits:  # If submit button is clicked
 
+                notes = edited_notes.strip()
+
                 # Validation
                 
-                title_error = validate_task_title(edited_title) if edited_title else None  # Only validate title if provided              
-                
-                if title_error:
-                    st.error(title_error)
-
-                elif edited_desc.strip() and len(edited_desc.strip()) > 2000:  # Only validate desc if provided
-                    st.error("Description cannot exceed 2000 characters.")
-
-                elif not edited_title and not edited_desc and not edited_priority:
-                    st.warning("Please provide at least one update.")
+                if notes and len(notes) > 2000:  # Only validate notes if provided
+                    st.error("Notes cannot exceed 2000 characters.")
 
 
                 # API Request
                 
                 else:
-                    task_updates = {}  # Only include submitted fields
-                    
-                    if edited_title:
-                        task_updates["title"] = edited_title.strip()
-                    
-                    if edited_desc:
-                        task_updates["description"] = edited_desc.strip()
-
-                    if edited_priority:
-                        task_updates["priority"] = edited_priority.lower()                    
-                    
-    
+                             
                     with st.spinner(
-                        "Updating task...",
+                        "Updating notes...",
                         show_time=False
                     ):                
-                        edit_task_response = update_task_details(headers, task["id"], task_updates)
+                        edit_favorite_response = edit_favorite(headers, favorite["id"], notes)
     
     
                     # Evaluate API Response
     
-                    if edit_task_response["success"]:
-                        st.toast("Task updated successfully!", icon="✅")
-                        st.session_state["metrics_loaded"] = False
-                        st.session_state["tasks_loaded"] = False             
-                        st.rerun()  # Reload tasks
+                    if edit_favorite_response["success"]:
+                        st.toast("Notes updated successfully!", icon="✅")                                    
+                        st.rerun()  # Reload favorites
     
-                    elif edit_task_response["status_code"] == 422:
-                        handle_validation_errors(edit_task_response)
+                    elif edit_favorite_response["status_code"] == 422:
+                        handle_validation_errors(edit_favorite_response)
     
                     else:
-                        handle_api_errors(edit_task_response)
-                
-
-@st.dialog("New Task Details")
-def add_task_modal(headers: dict):
-    """Modal for adding a new task. Runs when the 'Add Task' button is clicked from the Main Dashboard."""
-
-    with st.form("add_task_form"):
-
-        new_title = st.text_input("Title")
-        st.caption("*Title is **required** and must be between 1 and 200 characters.*")
-
-        new_desc = st.text_area("Description (Optional)")
-        st.caption("*If included, description must be between 1 and 2000 characters.*")
-
-        new_priority = st.selectbox("Priority", ["Low", "Medium", "High", "Urgent"], index=1)
-        submitted_task = st.form_submit_button("Add Task", key="add_task_submit", width="stretch")
-       
-        
-        if submitted_task:  # If submit button is clicked
-
-            # Validation
-
-            title_error = validate_task_title(new_title)
-
-            if title_error:
-                st.error(title_error)
-
-            elif new_desc.strip() and len(new_desc.strip()) > 2000:  # Only validate desc if provided
-                st.error("Description cannot exceed 2000 characters.")
-
-
-            # API Request
-
-            else:
-                new_task = {
-                    "title": new_title.strip(),
-                    "description": new_desc.strip() or None,  # Prevents submitting an empty string
-                    "priority": new_priority.lower()
-                }
-
-                with st.spinner(
-                    "Adding task...",
-                    show_time=False
-                ):                
-                    add_task_response = add_new_task(headers, new_task)
-
-
-                # Evaluate API Response
-
-                if add_task_response["success"]:
-                    st.toast("Task added successfully!", icon="✅")
-                    st.session_state["metrics_loaded"] = False
-                    st.session_state["tasks_loaded"] = False             
-                    st.rerun()  # Reload tasks
-
-                elif add_task_response["status_code"] == 422:
-                    handle_validation_errors(add_task_response)
-
-                else:
-                    handle_api_errors(add_task_response)
+                        handle_api_errors(edit_favorite_response)
 
 
 @st.dialog("Update Your Account")

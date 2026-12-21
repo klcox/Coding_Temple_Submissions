@@ -2,6 +2,7 @@ import streamlit as st
 from frontend.utils.helper_functions import validate_username, validate_email, validate_password, handle_validation_errors
 from frontend.api_calls.auth import register_user
 
+
 def render_register():
     """Display registration screen."""
 

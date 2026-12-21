@@ -7,6 +7,7 @@ from datetime import datetime
 class FavoriteCreate(BaseModel):
     """Schema for creating a new favorite."""
     
+    chunk_id: str
     artist: str = Field(min_length=1, max_length=100)
     song_title: str = Field(min_length=1, max_length=100)
     genre: Genre
@@ -16,6 +17,7 @@ class FavoriteCreate(BaseModel):
     model_config = ConfigDict(
         json_schema_extra = {
             "example": {
+                "chunk_id": "Evanescence_My Immortal_4",
                 "artist": "Evanescence",
                 "song_title": "My Immortal",
                 "genre": "Alternative",

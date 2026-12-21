@@ -49,7 +49,7 @@ def render_login():
                         st.session_state["token_type"] = token_response["data"]["token_type"]
                         st.session_state["access_token"] = token_response["data"]["access_token"]
                         st.session_state["username"] = username.strip()
-                        st.session_state["current_view"] = "dashboard"
+                        st.session_state["current_view"] = "search"
 
 
                         st.rerun()  # Reload to change view

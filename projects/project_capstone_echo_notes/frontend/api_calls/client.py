@@ -1,7 +1,7 @@
 import requests
 
 
-API_URL = "http://localhost:8000"
+API_URL = "http://backend:8000"
 
 
 def api_request(method: str, endpoint: str, **kwargs):
@@ -15,11 +15,11 @@ def api_request(method: str, endpoint: str, **kwargs):
         response = requests.request(
             method,
             f"{API_URL}{endpoint}",
-            timeout=10,
+            timeout=80,
             **kwargs
         )
 
-        response.raise_for_status()  # If the response status code is 4XX or 5XX (an error), this method raises an HTTPError
+        response.raise_for_status()
 
         return {
             "success": True,

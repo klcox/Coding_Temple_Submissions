@@ -3,7 +3,8 @@ from frontend.screens.welcome import render_welcome
 from frontend.screens.login import render_login
 from frontend.screens.register import render_register
 from frontend.screens.account import render_account
-from frontend.screens.dashboard import render_dashboard
+from frontend.screens.search import render_search
+from frontend.screens.favorites import render_favorites
 
 
 # ===========
@@ -12,8 +13,8 @@ from frontend.screens.dashboard import render_dashboard
 
 
 st.set_page_config(
-    page_title="Task Management App",
-    page_icon="📝",
+    page_title="Echo Note",
+    page_icon="🎵",
     layout="wide"   
 )
 
@@ -28,14 +29,11 @@ defaults = {
     "access_token": None,
     "username": None,
     "current_view": "welcome",
-    "metrics_loaded": None,
-    "metrics": None,    
-    "tasks_loaded": False,
-    "tasks": None,
-    "task_page": 1,
-    "task_limit": 10,
-    "selected_sort": "Priority (Highest first)",
-    "previous_sort": None,
+    "messages": [],
+    "favorites": set(),
+    "current_answer": None,
+    "current_sources": [],
+    "current_confidence": "unknown",
     "profile": None
 }
 
@@ -50,25 +48,6 @@ if st.session_state["access_token"]:  # If the user is logged in, store their au
     }
 
 
-if "sort_options" not in st.session_state:  # Sorting options for selectbox dropdown
-    st.session_state["sort_options"] = {
-        "Priority (Highest first)": ("priority", "desc"),
-        "Priority (Lowest first)": ("priority", "asc"),
-        "Newest first": ("created_at", "desc"),
-        "Oldest first": ("created_at", "asc"),
-        "Title (A-Z)": ("title", "asc"),
-        "Title (Z-A)": ("title", "desc"),
-        "Completed first": ("completed", "desc"),
-        "Pending first": ("completed", "asc"),
-    }
-
-if "main_selected_sort" not in st.session_state:  # Keeps dropdown display consistent across the app
-    st.session_state["main_selected_sort"] = st.session_state["selected_sort"]
-
-if "df_selected_sort" not in st.session_state:  # Keeps dropdown display consistent across the app
-    st.session_state["df_selected_sort"] = st.session_state["selected_sort"]
-
-        
 # =====
 # TITLE
 # =====
@@ -77,13 +56,22 @@ if "df_selected_sort" not in st.session_state:  # Keeps dropdown display consist
 if st.session_state["current_view"] in ["welcome", "login", "register"]:
 
     st.markdown(
-        "# Welcome to Your :blue[Task Management App]", 
+        '''
+            # Welcome to :violet[Echo Note]
+            ## *Query, search, and save your favorite song lyrics*
+        ''',
         text_alignment="center"
     )    
    
-elif st.session_state["current_view"] == "dashboard":
+elif st.session_state["current_view"] == "search":
     st.title(
-        "Your Task Dashboard",
+        "Query and Search Your Song Lyrics",
+        text_alignment="center"
+    )
+
+elif st.session_state["current_view"] == "favorites":
+    st.title(
+        "Your Favorite Lyrics",
         text_alignment="center"
     )
 
@@ -93,7 +81,7 @@ else:
         text_alignment="center"
     )
 
-st.space("medium")
+st.space("small")
 
 
 # ==========
@@ -117,5 +105,9 @@ if st.session_state["current_view"] == "account":
     render_account(headers)
 
 
-if st.session_state["current_view"] == "dashboard": 
-    render_dashboard(headers)
+if st.session_state["current_view"] == "search": 
+    render_search(headers)
+
+
+if st.session_state["current_view"] == "favorites": 
+    render_favorites(headers)

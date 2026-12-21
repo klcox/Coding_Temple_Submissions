@@ -14,6 +14,7 @@ services:
 
     volumes:
       - chroma_data:/app/chroma_data
+      - sqlite_data:/app/data
 
 
   frontend:
@@ -45,3 +46,4 @@ volumes:
 
   chroma_data:
   ollama_data:
+  sqlite_data:

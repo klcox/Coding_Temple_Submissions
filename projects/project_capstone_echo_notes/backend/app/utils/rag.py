@@ -29,12 +29,13 @@ def retrieve(question: str, n_results: int, max_distance: float):
         if dist <= max_distance:  # If less than or equal to threshold
 
             chunks.append(Source(
+                chunk_id=results["ids"][0][i],
                 text=results["documents"][0][i],
                 source_file=results["metadatas"][0][i].get("source", "unknown"),
                 artist=results["metadatas"][0][i].get("artist", "unknown"),
                 song_title=results["metadatas"][0][i].get("song_title", "unknown"),
                 genre=results["metadatas"][0][i].get("genre", "unknown"),               
-                distance=round(dist, 3)
+                distance=round(dist, 3)                
             ))
 
     return chunks

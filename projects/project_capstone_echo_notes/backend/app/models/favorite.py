@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING, Optional
 from backend.app.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Enum as SQLEnum, ForeignKey
+from sqlalchemy import String, Enum as SQLEnum, ForeignKey, UniqueConstraint
 from backend.app.utils.enums import Genre
 from datetime import datetime
 from sqlalchemy.sql import func
@@ -17,6 +17,7 @@ class Favorite(Base):
     __tablename__ = "favorites"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    chunk_id: Mapped[str] = mapped_column(nullable=False)
     artist: Mapped[str] = mapped_column(String(100), nullable=False)
     song_title: Mapped[str] = mapped_column(String(100), nullable=False)
     genre: Mapped[Genre] = mapped_column(SQLEnum(Genre), nullable=False)
@@ -27,3 +28,7 @@ class Favorite(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))  # Relationship to Users
     user: Mapped["User"] = relationship(back_populates="favorites")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "chunk_id", name="unique_user_favorite"),
+    )
