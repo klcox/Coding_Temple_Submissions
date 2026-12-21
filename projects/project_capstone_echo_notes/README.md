@@ -1,4 +1,4 @@
-# Echo Note
+# Echo Notes
 
 **Version**: v1
 
