@@ -6,7 +6,7 @@ def get_favorites(headers: dict):
 
     return api_request(
         "GET",
-        "/favorites",
+        "/favorites/",
         headers=headers
     )
 
@@ -16,7 +16,7 @@ def add_favorite(headers: dict, chunk_id: str, artist: str, song_title: str, gen
 
     return api_request(
         "POST",
-        "/favorites",
+        "/favorites/",
         headers=headers,
         json={
             "chunk_id": chunk_id,

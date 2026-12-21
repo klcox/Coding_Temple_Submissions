@@ -20,6 +20,7 @@ class AppException(Exception):
         self.status_code = status_code
         self.headers = headers
 
+
 class BadRequestException(AppException):
     """Raised when a request is missing required fields or when a business rule is violated."""
 
@@ -28,6 +29,7 @@ class BadRequestException(AppException):
             detail = detail,
             status_code = 400            
         )
+
 
 class UnauthorizedException(AppException):
     """Raised when a token or user cannot be authenticated."""
@@ -39,6 +41,7 @@ class UnauthorizedException(AppException):
             headers = {"WWW-Authenticate": "Bearer"}
         )
 
+
 class ForbiddenException(AppException):
     """Raised when there are insufficient permissions (i.e. a user is authenticated but does not have permission to perform the action)."""
 
@@ -47,6 +50,7 @@ class ForbiddenException(AppException):
             detail = detail,
             status_code = 403
         )
+
 
 class NotFoundException(AppException):
     """Raised when a requested resource is not found/does not exist."""
@@ -57,6 +61,7 @@ class NotFoundException(AppException):
             status_code = 404            
         )
 
+
 class DuplicateException(AppException):
     """Raised when creating a resource would violate a uniqueness constraint."""
 
@@ -65,6 +70,7 @@ class DuplicateException(AppException):
             detail = f"{resource} with {field} '{value}' already exists.", 
             status_code = 409
         )
+
 
 class InternalError(AppException):
     """Raised when a database action such as POST, PATCH, or DELETE could not be performed due to a server/database error."""
@@ -75,6 +81,7 @@ class InternalError(AppException):
             status_code = 500
         )
 
+
 class ServiceUnavailableException(AppException):
     """Raised when an upstream service is unreachable."""
 
@@ -83,6 +90,7 @@ class ServiceUnavailableException(AppException):
             detail=detail, 
             status_code=503
         )
+
 
 class GatewayTimeoutException(AppException):
     """Raised when an upstream service times out while attempting to process a request."""

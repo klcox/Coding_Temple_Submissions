@@ -69,7 +69,7 @@ class UserResponse(BaseModel):  # Does not inherit from UserCreate so as to omit
                 "id": 1,
                 "username": "username123",
                 "email": "email@test.com",                
-                "created_at": "2026-10-12T10:30:00"
+                "created_at": "2026-12-20T10:30:00"
             }
         }            
     )

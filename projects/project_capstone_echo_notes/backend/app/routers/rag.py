@@ -160,16 +160,16 @@ def ingest_documents(
         429: {"description": "Too Many Requests - Rate limit exceeded"},
     }
 )
-@limiter.limit("5/minute")
+@limiter.limit("15/minute")
 def stats(
     request: Request,
     current_user: User = Depends(get_current_user)
 ):
     """
-    Returns collection document count and source file count
+    Returns collection document count and source file count.
     
     Rate Limit:
-    - 5 requests per minute  
+    - 15 requests per minute  
         
     1. Utilizes the imported get_current_user function to validate the provided token and return the current user.
     2. If the token cannot be validated or has expired, raises a 401 error.
@@ -200,7 +200,7 @@ def stats(
 
 
 # ======================
-# ASK FOR AN AI RESPONSE
+# REQUEST AN AI RESPONSE
 # ======================
 
 
@@ -240,7 +240,7 @@ def ask(
     3. If the user account is inactive, raises a 403 error.  
     4. If the user's question is an empty string, raises a 422 error.    
     5. Otherwise, retrives chunks related to the question.
-    6. Gets the associated confidence level based on chunk distances (similarity scores)
+    6. Gets the associated confidence level based on chunk distances (similarity scores).
     7. Builds the prompt to the AI model, including chunk sources, the system prompt, and the user's question.
     8. Sends the prompt to the AI model in order to generate a response.
     9. If the request times out, raises a 504 error.
@@ -249,7 +249,7 @@ def ask(
     12. Otherwise, returns the AI response.
 
     Returns:
-    - The AI response, including sources (chunks) and confidence rating
+    - The AI response, including sources (chunks) and confidence level
 
     Standard Response: 
     - 201 - Created (successfully returned the AI response)

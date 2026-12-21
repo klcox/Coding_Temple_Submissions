@@ -11,7 +11,7 @@ if TYPE_CHECKING:  # Conditional import for Pylance type-checking
 
 
 class User(Base):
-    """SQLAlchemy model for a user of the API"""
+    """SQLAlchemy model for a user of the API."""
 
     __tablename__ = "users"
 

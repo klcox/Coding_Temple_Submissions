@@ -287,6 +287,7 @@ def test_create_favorite_success(client, sample_auth_headers):
         "/favorites",
         headers=sample_auth_headers,
         json={
+            "chunk_id": "Test Artist_Test Song_1",
             "artist": "Test Artist",
             "song_title": "Test Song",
             "genre": "Pop",
@@ -308,6 +309,7 @@ def test_create_favorite_validation_error(client, sample_auth_headers):
         "/favorites",
         headers=sample_auth_headers,
         json={
+            "chunk_id": "",
             "artist": "",
             "song_title": "",
             "genre": "",

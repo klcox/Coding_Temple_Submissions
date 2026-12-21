@@ -3,6 +3,8 @@ from backend.app.config import settings
 
 
 class StatsResponse(BaseModel):
+    """Schema for returning collection stats."""
+
     document_count: int
     source_files: int
 
@@ -17,6 +19,8 @@ class StatsResponse(BaseModel):
 
 
 class IngestResponse(BaseModel):
+    """Schema for returning a response to document ingestion."""
+
     message: str
 
     model_config = ConfigDict(
@@ -29,6 +33,8 @@ class IngestResponse(BaseModel):
 
 
 class AskRequest(BaseModel):
+    """Schema for requesting a response from the AI model."""
+
     question: str = Field(min_length=3, max_length=200)
     n_results: int = Field(default=settings.MAX_RESULTS, ge=1, le=20)
     max_distance: float = Field(default=settings.CONFIDENCE_THRESHOLD, ge=0, le=2)
@@ -55,6 +61,8 @@ class AskRequest(BaseModel):
 
 
 class Source(BaseModel):
+    """Schema for returning source metadata."""
+
     chunk_id: str
     text: str
     source_file: str
@@ -67,6 +75,8 @@ class Source(BaseModel):
 
 
 class AskResponse(BaseModel):
+    """Schema for returning the AI model's response."""
+
     answer: str
     sources: list[Source]
     confidence: str

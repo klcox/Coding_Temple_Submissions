@@ -10,7 +10,7 @@ def service_request(service, method, url, **kwargs):
             method,
             url, 
             **kwargs,
-            timeout=45
+            timeout=60
         )
 
         response.raise_for_status()

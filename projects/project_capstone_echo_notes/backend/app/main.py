@@ -48,13 +48,13 @@ openapi_tags = [  # Assists in organizing routers in the documentation
 app = FastAPI(
     title = settings.app_name,
     description = dedent("""
-        A FastAPI app incorporating RAG for document querying and mangaging favorited lyrics.
+        A FastAPI app incorporating RAG for document querying and managing favorited lyrics.
 
         ## Features
         - User registration and JWT authentication
         - CORS Middleware configuration
         - Rate limiting
-        - Full CRUD for favorites        
+        - Full CRUD for favorited lyrics     
         - A RAG pipeline
         - Validation and error handling
         - Pytest testing

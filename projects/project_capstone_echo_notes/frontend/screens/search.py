@@ -1,8 +1,7 @@
 import streamlit as st
 from frontend.api_calls.ingest_and_rag import ingest_documents, get_stats, get_ai_response
 from frontend.api_calls.favorites import get_favorites, add_favorite
-from frontend.utils.helper_functions import logout, handle_api_errors
-
+from frontend.utils.helper_functions import logout, handle_api_errors, handle_validation_errors
 
 
 def render_search(headers):
@@ -33,7 +32,7 @@ def render_search(headers):
             
             if ingest_response["success"]:
     
-                st.toast(ingest_response['data']['message'], icon="✅")    
+                st.toast(ingest_response["data"]["message"], icon="✅")    
                        
             else:
                 handle_api_errors(ingest_response)
@@ -96,6 +95,7 @@ def render_search(headers):
     # LOAD FAVORITES INTO STATE
     # =========================
 
+
     if "favorites" not in st.session_state:
 
         favorites_response = get_favorites(headers)
@@ -104,7 +104,7 @@ def render_search(headers):
         # Evaluate API Response
 
         if favorites_response["success"]:
-            st.session_state.favorites = {favorite["chunk_id"] for favorite in favorites_response["data"]}
+            st.session_state["favorites"] = {favorite["chunk_id"] for favorite in favorites_response["data"]}
 
         else:
             handle_api_errors(favorites_response)
@@ -153,7 +153,7 @@ def render_search(headers):
 
                             lyric_key = " ".join(source["text"].lower().split())[:100]
                             
-                            if lyric_key not in lyrics_set:
+                            if lyric_key not in lyrics_set:  # Only show one iteration of source lyrics which contain similar verses (as they may repeat throughout the song)
 
                                 col_src, col_fav = st.columns([4, 2])
                                 
@@ -168,7 +168,7 @@ def render_search(headers):
 
                                     source_id = source["chunk_id"]
 
-                                    if st.button("💟 Favorite", key=f"favorite_{source_id}", disabled=source_id in st.session_state.favorites):
+                                    if st.button("💟 Favorite", key=f"favorite_{source_id}", disabled=source_id in st.session_state.favorites):  # If this lyric has already been favorited and stored in the database, disable the Favorite button
 
                                         artist = source["artist"]
                                         song_title = source["song_title"]
@@ -194,7 +194,7 @@ def render_search(headers):
                                 lyrics_set.add(lyric_key)
 
 
-            elif message["role"] == "assistant":  # If not the most recent AI response, only show sources
+            elif message["role"] == "assistant":  # If not the most recent AI response, only show sources (no Favorite button)
 
                 if message.get("sources"):                    
 
@@ -241,16 +241,18 @@ def render_search(headers):
         if ai_response["success"]:              
 
             data = ai_response["data"]
-            sources = data.get("sources", [])           
 
             st.session_state["messages"].append({
                 "role": "assistant",
                 "content": data["answer"],
-                "sources": sources,
+                "sources": data.get("sources", []),
                 "confidence": data.get("confidence", "unknown")
             })
 
             st.rerun()
+
+        elif ai_response["status_code"] == 422:
+             handle_validation_errors(ai_response)
 
         else:
             handle_api_errors(ai_response)

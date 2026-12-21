@@ -12,7 +12,7 @@ if TYPE_CHECKING:  # Conditional import for Pylance type-checking
 
 
 class Favorite(Base):
-    """SQLAlchemy model for a favorited lyric"""
+    """SQLAlchemy model for a favorited lyric."""
 
     __tablename__ = "favorites"
 
@@ -29,6 +29,6 @@ class Favorite(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))  # Relationship to Users
     user: Mapped["User"] = relationship(back_populates="favorites")
 
-    __table_args__ = (
+    __table_args__ = (  # Combination of user_id and chunk_id constitute uniqueness constraint
         UniqueConstraint("user_id", "chunk_id", name="unique_user_favorite"),
     )

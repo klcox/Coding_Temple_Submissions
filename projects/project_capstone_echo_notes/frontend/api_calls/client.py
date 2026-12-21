@@ -15,7 +15,7 @@ def api_request(method: str, endpoint: str, **kwargs):
         response = requests.request(
             method,
             f"{API_URL}{endpoint}",
-            timeout=80,
+            timeout=60,
             **kwargs
         )
 

@@ -12,13 +12,13 @@ def render_favorites(headers):
 
     # Evaluate API Response
 
-    if favorites_response["success"] and favorites_response["data"]:
+    if favorites_response["success"] and favorites_response["data"]:  # If there are favorites to display
 
         genres = sorted({response["genre"] for response in favorites_response["data"]})
 
         tabs = st.tabs(genres)
 
-        for i, genre in enumerate(genres):
+        for i, genre in enumerate(genres):  # Generate a tab for each unique genre
 
             with tabs[i]:
 
@@ -27,15 +27,15 @@ def render_favorites(headers):
                     if response["genre"] == genre
                 ]
 
-                cols = st.columns(3)
+                cols = st.columns(3)  # 3 column grid display
 
                 for j, favorite in enumerate(genre_favorites):
 
-                    with cols[j % 3]:
+                    with cols[j % 3]:  # Ensures only three lyric 'cards' per row
 
-                        with st.container(border=True, height=400, width=300):
+                        with st.container(border=True, height=500, width=300):
 
-                            st.subheader(favorite["song_title"])
+                            st.markdown(f"### {favorite['song_title']}")
                             st.caption(favorite["artist"])
                             st.text(favorite["lyric"])
 
@@ -43,16 +43,17 @@ def render_favorites(headers):
 
 
                             if favorite["notes"]:
-                                st.markdown("### Notes")
+                                st.markdown("#### :violet[Notes]")
                                 st.write(favorite["notes"])
                                 label = "Edit Notes"
 
                             else:                                
                                 label = "Add Notes"
 
+                            st.space("small")
+
 
                             col_update, col_delete = st.columns(2)
-
 
                             with col_update:
 
@@ -88,7 +89,9 @@ def render_favorites(headers):
 
     else:
         handle_api_errors(favorites_response)
+        
 
+    st.space("small")
 
     if st.button("← Back to Search", key="back_to_search_from_favorites"):
         st.session_state["current_view"] = "search"

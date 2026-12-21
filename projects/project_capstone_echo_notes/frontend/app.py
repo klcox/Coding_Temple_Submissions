@@ -31,9 +31,6 @@ defaults = {
     "current_view": "welcome",
     "messages": [],
     "favorites": set(),
-    "current_answer": None,
-    "current_sources": [],
-    "current_confidence": "unknown",
     "profile": None
 }
 
@@ -58,7 +55,7 @@ if st.session_state["current_view"] in ["welcome", "login", "register"]:
     st.markdown(
         '''
             # Welcome to :violet[Echo Note]
-            ## *Query, search, and save your favorite song lyrics*
+            ### *Query, search, and save your favorite song lyrics*
         ''',
         text_alignment="center"
     )    
@@ -70,8 +67,8 @@ elif st.session_state["current_view"] == "search":
     )
 
 elif st.session_state["current_view"] == "favorites":
-    st.title(
-        "Your Favorite Lyrics",
+    st.markdown(
+        "# :violet[Your Favorite Lyrics]",
         text_alignment="center"
     )
 

@@ -127,6 +127,7 @@ def sample_favorite(client, sample_auth_headers):
         "/favorites", 
         headers = sample_auth_headers,
         json={
+            "chunk_id": "Test Artist_Test Song_1",
             "artist": "Test Artist",
             "song_title": "Test Song",
             "genre": "Pop",
