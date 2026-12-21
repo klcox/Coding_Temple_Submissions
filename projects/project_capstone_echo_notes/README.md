@@ -58,7 +58,7 @@ README.md           — Project documentation (This file)
 ### Resources, Relationships, & Database Design
 | Relationship | Type | Description |
 |---|---|---|
-| User, Favorite | One-to-many | One user can have many favorites, but each favorite pertains to only one user. |
+| User, Favorite | One-to-many | One user can have many favorites, but each favorite pertains to only one user |
 
 #### ERD Visualization:
 (Attributes are required/non-nullable unless otherwise specified)
