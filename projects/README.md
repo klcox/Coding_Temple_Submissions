@@ -9,8 +9,8 @@
 |05|FastAPI \& Pytest|Task Management API|FastAPI application that combines authentication, full CRUD, database persistence, validation, testing, and API documentation accessible via Uvicorn/Swagger|
 |06|Streamlit|Full Stack Task Management Dashboard|Integrates a Streamlit frontend with the previous Task Management API|
 |07|Embeddings, Retrieval, \& ChromaDB|Semantic Search Tool|Streamlit interface that enables the user to conduct semantic searches over a provided document collection|
-|08|Retrieval-Augmented Generation (RAG) & Docker|RAG Chatbot| Builds on the project from Module 07 by adding a RAG pipeline, Ollama connection, and Docker containerization|
-|09|Capstone|[Echo Notes](projects/project_capstone_echo_notes)|Full Stack app that integrates Streamlit, FastAPI, RAG, and database management to allow users to ingest, query, and save their favorite song lyrics|
+|08|Retrieval-Augmented Generation (RAG) \& Docker|RAG Chatbot|Builds on the project from Module 07 by adding a RAG pipeline, Ollama connection, and Docker containerization|
+|09|Capstone|Echo Notes|Full Stack app that integrates Streamlit, FastAPI, RAG, and database management to allow users to ingest, query, and save their favorite song lyrics|
 
 
 
