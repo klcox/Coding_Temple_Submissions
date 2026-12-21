@@ -4,16 +4,16 @@
 
 **Authentication**: JWT Bearer Token
 
-This project pertains to an API incorporating RAG (Retrieval-Augmented Generation) for document querying and managing favorited song lyrics.
+This project pertains to an API incorporating RAG (Retrieval-Augmented Generation) for document querying and database management of favorited song lyrics.
 
 ## Architecture Diagram (Query Processing)
 
-1. User enters a query
-2. (Frontend, Streamlit) Chat interface collects query and sends to Backend
-3. (Backend, FastAPI) /rag/ask endpoint receives the query
-4. (Backend, RAG) Builds a prompt utilizing the user's query, retrieved relevant sources, and a system prompt; Backend sends the complete prompt to the AI model
-5. Ollama generates a response based on the prompt
-6. Backend sends the response to the Frontend for display in the chat interface
+1. User enters a query.
+2. (Frontend, Streamlit) Chat interface collects query and sends to Backend.
+3. (Backend, FastAPI) /rag/ask endpoint receives the query.
+4. (Backend, RAG) Builds a prompt utilizing the user's query, retrieved relevant sources, and a system prompt; Backend sends the complete prompt to the AI model.
+5. Ollama generates a response based on the prompt.
+6. Backend sends the response to the Frontend for display in the chat interface.
 
 ## Overall Project Structure
 
@@ -35,12 +35,12 @@ README.md           — Project documentation (This file)
 
 ### Core Technologies
 - FastAPI
+- SlowAPI
 - ChromaDB
 - Ollama
 - Pydantic
 - SQLAlchemy
 - Pytest
-- SlowAPI
 - Uvicorn
 - Swagger UI
 
@@ -48,8 +48,9 @@ README.md           — Project documentation (This file)
 - User registration and JWT authentication
 - CORS Middleware configuration
 - Rate limiting
+- Document ingestion
 - Full CRUD for favorited lyrics
-- A RAG pipeline
+- RAG pipeline
 - Validation and error handling
 - Pytest testing
 - Interactive documentation
@@ -69,12 +70,12 @@ README.md           — Project documentation (This file)
     hashed_password               artist
     is_active                     song_title
     created_at                    genre (enum)
-				  lyric
-				  notes (optional)
+                                  lyric
+                                  notes (optional)
                                   created_at
                                   updated_at
 
-***Note: In Favorite, the combination of user_id and chunk_id constitute a uniqueness constraint.***
+*Note: In Favorite, the combination of user_id and chunk_id constitute a uniqueness constraint.*
  
 ### Backend File Structure
 ```text
@@ -112,13 +113,14 @@ app/
 │          └── service_request.py    — HTTP request helper function
 │
 │
-docs/                                — Contains source files (song lyrics) to be loaded, chunked, embedded, and stored in the database
+docs/                                — Contains source files (song lyrics) to be loaded, chunked, embedded, and stored in ChromaDB
 │
 │
 tests/
 │  ├── __init__.py                   — Designates the directory as a Python package
 │  ├── conftest.py                   — Test database configuration and Pytest fixtures
 │  └── test_functions.py             — Test cases
+│
 │
 __init__.py                          — Designates the directory as a Python package
 Dockerfile                           — Instructions for constructing Backend Docker image
@@ -148,8 +150,8 @@ requirements.txt                     — Packages and dependencies
 
 | HTTP Method | URI | Description | Auth Required? | Who Can Access? |
 |---|---|---|---|---|
-| POST | /favorites | Creates a new favorite | Yes | Logged-in user |
-| GET | /favorites | Returns a user's favorites | Yes | Logged-in user |
+| POST | /favorites/ | Creates a new favorite | Yes | Logged-in user |
+| GET | /favorites/ | Returns a user's favorites | Yes | Logged-in user |
 | PATCH | /favorites/{favorite_id} | Updates a specific favorite | Yes | Logged-in user |
 | DELETE | /favorites/{favorite_id} | Deletes a specific favorite | Yes | Logged-in user |
 
@@ -183,7 +185,7 @@ requirements.txt                     — Packages and dependencies
 }
 ```
 
-#### GET /favorites (Response: 200, OK)
+#### GET /favorites/ (Response: 200, OK)
 ``` json
 {                
 	{ 
@@ -212,7 +214,7 @@ requirements.txt                     — Packages and dependencies
                         "source_file": "My Achy Breaky Heart.txt",
                         "artist": "Billy Ray Cyrus",
                         "song_title": "My Achy Breaky Heart",
-                        "genre": "country",
+                        "genre": "Country",
                         "distance": 0.25
                     }
                 ],
@@ -235,11 +237,11 @@ requirements.txt                     — Packages and dependencies
 | Status Code | Description | Occurs When |
 |---|---|---|
 | 200 | OK - Successful | A resource or list of resources was successfully returned; a resource was successfully updated or deleted; log-in successfully validated the user and returned a token |
-| 201 | Created | User registration or creation of a new favorite is successful; documents were ingested successfully; the AI model successfully produced a response | 
+| 201 | Created | User registration or creation of a new favorite is successful; documents ingestion was successful; the AI model successfully produced a response | 
 | 400 | Bad Request | A PATCH request is empty or missing required fields; documents could not be ingested as no chunks were found; a business rule is violated |
 | 401 | Unauthorized | Username/password is incorrect for login; a token is invalid or expired |
 | 403 | Forbidden | A user is not allowed to perform an action as their account is deactivated |
-| 404 | Not Found | A resource cannot be found; the designated document directory could not be found; a user attempts to access a favorite that does not belong to them *(404 instead of 403 for security purposes)* | 
+| 404 | Not Found | A resource or the designated document directory could not be found; a user attempts to access a favorite that does not belong to them *(404 instead of 403 for security purposes)* | 
 | 409 | Conflict | A uniqueness constraint is violated for username, email, or favorited lyric |
 | 422 | Validation Error | One or more of the validation requirements has been violated (e.g. a username longer than 50 characters or the query is an empty string) |
 | 429 | Too Many Requests | A rate limit was exceeded within the designated timeframe (e.g. more than X requests per minute) |
@@ -261,7 +263,6 @@ requirements.txt                     — Packages and dependencies
 - Document re-indexing button (sidebar)
 - Search input with chat history display and expandable source citations, inclusive of confidence level, distance indicator, and Favorite button
 - Management of favorited song lyrics, organized into tabs by genre, with buttons to edit notes and delete the favorited lyric
-- Main dashboard tab for task and metric display, including completion status and priority level
 
 ### Frontend File Structure
 ```text
@@ -344,7 +345,7 @@ If the interface produces a 503 or similar error when attempting to generate a r
 - Click 'Try it out' and 'Execute' on the endpoints to test and view the responses
 
 ### To Run **Pytest Tests**
-*(After running the Docker container)*
+*(After building the Docker container)*
 
 - In a terminal, run `docker compose run --rm backend pytest -v`
 

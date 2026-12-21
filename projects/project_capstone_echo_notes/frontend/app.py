@@ -55,7 +55,7 @@ if st.session_state["current_view"] in ["welcome", "login", "register"]:
     st.markdown(
         '''
             # Welcome to :violet[Echo Note]
-            ### *Query, search, and save your favorite song lyrics*
+            ### *Query and save your favorite song lyrics*
         ''',
         text_alignment="center"
     )    

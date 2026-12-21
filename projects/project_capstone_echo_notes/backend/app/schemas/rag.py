@@ -92,7 +92,7 @@ class AskResponse(BaseModel):
                         "source_file": "My Achy Breaky Heart.txt",
                         "artist": "Billy Ray Cyrus",
                         "song_title": "My Achy Breaky Heart",
-                        "genre": "country",
+                        "genre": "Country",
                         "distance": 0.25
                     }
                 ],
