@@ -4,7 +4,7 @@
 
 **Authentication**: JWT Bearer Token
 
-This project pertains to an API incorporating RAG (Retrieval-Augmented Generation) for document querying and database management of favorited song lyrics.
+This Full Stack project pertains to an API incorporating a Streamlit interface andRAG (Retrieval-Augmented Generation) for document querying and database management of favorited song lyrics.
 
 ## Architecture Diagram (Query Processing)
 
