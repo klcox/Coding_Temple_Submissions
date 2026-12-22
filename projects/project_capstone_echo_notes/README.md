@@ -261,7 +261,7 @@ requirements.txt                     — Packages and dependencies
 - Validation and error handling (e.g. rate limit enforcement, user-friendly error messages, automatic logout on token expiration)
 - User account management and logout button (sidebar)
 - Document re-indexing button (sidebar)
-- Search input with chat history display and expandable source citations, inclusive of confidence level, distance indicator, and Favorite button
+- Search input with session-persistent chat history and expandable source citations on AI responses, inclusive of confidence level, distance indicator, and Favorite button
 - Management of favorited song lyrics, organized into tabs by genre, with buttons to edit notes and delete the favorited lyric
 
 ### Frontend File Structure
@@ -306,7 +306,7 @@ requirements.txt               — Packages and dependencies
 ![Chat Interface](screenshots/echo_notes_search.jpg)
 
 #### Favorite Management
-
+![Favorite Management](screenshots/echo_notes_favorites.jpg)
 
 ## Setup & Usage Guide
 
