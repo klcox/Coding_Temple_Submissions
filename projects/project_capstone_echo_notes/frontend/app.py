@@ -13,7 +13,7 @@ from frontend.screens.favorites import render_favorites
 
 
 st.set_page_config(
-    page_title="Echo Note",
+    page_title="Echo Notes",
     page_icon="🎵",
     layout="wide"   
 )
